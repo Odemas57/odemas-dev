@@ -1,0 +1,260 @@
+{
+  "nodes": [
+    {
+      "id": "vpc",
+      "label": "VPC",
+      "subtitle": "10.0.0.0/16",
+      "icon": "/icons/aws/network/vpc.png",
+      "type": "container",
+      "borderStyle": "solid"
+    },
+    {
+      "id": "igw",
+      "label": "Internet Gateway",
+      "subtitle": "igw-main",
+      "icon": "/icons/aws/network/internet-gateway.png",
+      "position": {
+        "relativeTo": "vpc",
+        "side": "above"
+      }
+    },
+    {
+      "id": "public-subnet-1",
+      "label": "Public Subnet",
+      "subtitle": "10.0.0.0/24 (AZ-1)",
+      "type": "container",
+      "parentNode": "vpc",
+      "order": 1
+    },
+    {
+      "id": "public-subnet-2",
+      "label": "Public Subnet",
+      "subtitle": "10.0.1.0/24 (AZ-2)",
+      "type": "container",
+      "parentNode": "vpc",
+      "order": 2
+    },
+    {
+      "id": "private-subnet-1",
+      "label": "Private Subnet",
+      "subtitle": "10.0.10.0/24 (AZ-1)",
+      "type": "container",
+      "parentNode": "vpc",
+      "order": 3
+    },
+    {
+      "id": "private-subnet-2",
+      "label": "Private Subnet",
+      "subtitle": "10.0.11.0/24 (AZ-2)",
+      "type": "container",
+      "parentNode": "vpc",
+      "order": 4
+    },
+    {
+      "id": "alb",
+      "label": "Application Load Balancer",
+      "subtitle": "multi-tier-alb",
+      "icon": "/icons/aws/network/elb-application-load-balancer.png",
+      "parentNode": "public-subnet-1"
+    },
+    {
+      "id": "nat-1",
+      "label": "NAT Gateway",
+      "subtitle": "nat-az1",
+      "icon": "/icons/aws/network/nat-gateway.png",
+      "parentNode": "public-subnet-1"
+    },
+    {
+      "id": "nat-2",
+      "label": "NAT Gateway",
+      "subtitle": "nat-az2",
+      "icon": "/icons/aws/network/nat-gateway.png",
+      "parentNode": "public-subnet-2"
+    },
+    {
+      "id": "asg",
+      "label": "Auto Scaling Group",
+      "subtitle": "app-servers (2-6 instances)",
+      "icon": "/icons/aws/compute/ec2-auto-scaling.png",
+      "position": {
+        "relativeTo": "private-subnet-1",
+        "side": "below"
+      }
+    },
+    {
+      "id": "ec2-1",
+      "label": "EC2 Instance",
+      "subtitle": "app-server-1",
+      "icon": "/icons/aws/compute/ec2.png",
+      "parentNode": "private-subnet-1"
+    },
+    {
+      "id": "ec2-2",
+      "label": "EC2 Instance",
+      "subtitle": "app-server-2",
+      "icon": "/icons/aws/compute/ec2.png",
+      "parentNode": "private-subnet-2"
+    },
+    {
+      "id": "rds",
+      "label": "RDS PostgreSQL",
+      "subtitle": "appdb (Multi-AZ)",
+      "icon": "/icons/aws/database/rds-postgresql-instance.png",
+      "position": {
+        "relativeTo": "private-subnet-2",
+        "side": "below"
+      }
+    },
+    {
+      "id": "cloudwatch",
+      "label": "CloudWatch",
+      "subtitle": "Monitoring & Logging",
+      "icon": "/icons/aws/management/cloudwatch.png",
+      "position": {
+        "relativeTo": "vpc",
+        "side": "right"
+      }
+    },
+    {
+      "id": "iam",
+      "label": "IAM Role",
+      "subtitle": "EC2 Instance Profile",
+      "icon": "/icons/aws/security/identity-and-access-management-iam-role.png",
+      "position": {
+        "relativeTo": "cloudwatch",
+        "side": "below"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "internet-igw",
+      "source": "igw",
+      "target": "vpc",
+      "label": "routes to"
+    },
+    {
+      "id": "igw-alb",
+      "source": "igw",
+      "target": "alb",
+      "label": "HTTPS/HTTP"
+    },
+    {
+      "id": "alb-ec2-1",
+      "source": "alb",
+      "target": "ec2-1",
+      "label": "distributes traffic"
+    },
+    {
+      "id": "alb-ec2-2",
+      "source": "alb",
+      "target": "ec2-2",
+      "label": "distributes traffic"
+    },
+    {
+      "id": "asg-ec2-1",
+      "source": "asg",
+      "target": "ec2-1",
+      "label": "manages",
+      "style": "dashed"
+    },
+    {
+      "id": "asg-ec2-2",
+      "source": "asg",
+      "target": "ec2-2",
+      "label": "manages",
+      "style": "dashed"
+    },
+    {
+      "id": "ec2-rds-1",
+      "source": "ec2-1",
+      "target": "rds",
+      "label": "queries (PostgreSQL)"
+    },
+    {
+      "id": "ec2-rds-2",
+      "source": "ec2-2",
+      "target": "rds",
+      "label": "queries (PostgreSQL)"
+    },
+    {
+      "id": "ec2-nat-1",
+      "source": "ec2-1",
+      "target": "nat-1",
+      "label": "outbound traffic"
+    },
+    {
+      "id": "ec2-nat-2",
+      "source": "ec2-2",
+      "target": "nat-2",
+      "label": "outbound traffic"
+    },
+    {
+      "id": "nat-igw-1",
+      "source": "nat-1",
+      "target": "igw",
+      "label": "internet access"
+    },
+    {
+      "id": "nat-igw-2",
+      "source": "nat-2",
+      "target": "igw",
+      "label": "internet access"
+    },
+    {
+      "id": "ec2-cloudwatch-1",
+      "source": "ec2-1",
+      "target": "cloudwatch",
+      "label": "logs & metrics"
+    },
+    {
+      "id": "ec2-cloudwatch-2",
+      "source": "ec2-2",
+      "target": "cloudwatch",
+      "label": "logs & metrics"
+    },
+    {
+      "id": "alb-cloudwatch",
+      "source": "alb",
+      "target": "cloudwatch",
+      "label": "metrics"
+    },
+    {
+      "id": "rds-cloudwatch",
+      "source": "rds",
+      "target": "cloudwatch",
+      "label": "metrics"
+    },
+    {
+      "id": "iam-ec2-1",
+      "source": "iam",
+      "target": "ec2-1",
+      "label": "assumes role",
+      "style": "dotted"
+    },
+    {
+      "id": "iam-ec2-2",
+      "source": "iam",
+      "target": "ec2-2",
+      "label": "assumes role",
+      "style": "dotted"
+    }
+  ],
+  "name": "AWS Multi-Tier Web Application",
+  "legend": {
+    "edges": [
+      {
+        "label": "Network Traffic",
+        "style": "solid"
+      },
+      {
+        "label": "Management Control",
+        "style": "dashed"
+      },
+      {
+        "label": "IAM Permissions",
+        "style": "dotted"
+      }
+    ]
+  }
+}
